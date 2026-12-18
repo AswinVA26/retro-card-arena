@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import Fighter3D from './Fighter3D';
+import FighterAvatar from './FighterAvatar';
 import AuthPanel from './AuthPanel';
 import { onIdTokenChanged } from 'firebase/auth';
 import { auth } from './firebase';
@@ -122,7 +122,7 @@ const socketClient=()=>io(import.meta.env.VITE_SOCKET_URL||window.location.origi
 function CardView({card,onClick,selected=false,small=false}:{card:Card;onClick?:()=>void;selected?:boolean;small?:boolean}){
 return <button type="button" onClick={onClick} className={`card ${card.color} ${selected?'chosen':''} ${small?'small':''}`}>
  <div className="card-meta"><span>{card.rarity} CLASS</span><span>#{card.id.slice(1).padStart(3,'0')}</span></div>
- <div className="card-art"><Fighter3D id={card.id} color={card.color} rarity={card.rarity}/><b className="art-symbol">{card.symbol}</b><span className="spark">✦</span></div>
+ <div className="card-art"><FighterAvatar id={card.id} color={card.color} rarity={card.rarity}/><b className="art-symbol">{card.symbol}</b><span className="spark">✦</span></div>
  <div className="card-name">{card.name}</div><div className="card-sub">{card.title}</div>
  <div className="card-stats">{STATS.map(s=><div key={s.key}><span>{s.icon} {s.label}</span><b>{card[s.key]}</b><i><em style={{width:`${card[s.key]}%`}}/></i></div>)}</div>
  {onClick&&<div className="card-pick">SELECT FIGHTER ↗</div>}
