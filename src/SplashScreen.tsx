@@ -9,7 +9,7 @@ function LoadingSplash() {
   useEffect(() => {
     const started = Date.now();
     const timer = window.setInterval(() => {
-      const next = Math.min(100, Math.round(((Date.now() - started) / 3000) * 100));
+      const next = Math.min(100, Math.round(((Date.now() - started) / 5000) * 100));
       setProgress(next);
       if (next >= 100) {
         window.clearInterval(timer);
@@ -24,6 +24,7 @@ function LoadingSplash() {
   return (
     <div className="launch-screen" role="status" aria-label="Loading Retro Card Arena">
       <div className="launch-cover" />
+      <img className="launch-cover-image" src="/loading-cover.webp" alt="" fetchPriority="high" />
       <div className="launch-vignette" />
       <div className="launch-flying-cards" aria-hidden="true">
         <span className="launch-card launch-card-one">✦</span>
