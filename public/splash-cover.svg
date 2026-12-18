@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10182b"/><stop offset=".58" stop-color="#291b2b"/><stop offset="1" stop-color="#090b13"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff6c8"/><stop offset=".55" stop-color="#f5c451"/><stop offset="1" stop-color="#f5c451" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#f5c451"/><stop offset="1" stop-color="#9d5b16"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#8dfbff"/><stop offset="1" stop-color="#087fbd"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff8d6a"/><stop offset="1" stop-color="#9d1739"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="800" cy="180" r="190" fill="url(#moon)" opacity=".5"/>
+<circle cx="800" cy="180" r="88" fill="#f9e7b2" opacity=".75"/>
+<path d="M0 390Q800 80 1600 390V900H0Z" fill="#111421"/>
+<!-- distant coliseum -->
+<path d="M0 400Q800 180 1600 400V670H0Z" fill="#1b1a29" stroke="#b77b36" stroke-opacity=".5" stroke-width="8"/>
+<path d="M0 440Q800 250 1600 440M0 515Q800 340 1600 515M0 590Q800 430 1600 590" stroke="#8f633e" stroke-width="10" opacity=".55"/>
+<g fill="#080d18" stroke="#b9874b" stroke-width="8" opacity=".9">
+ <path d="M90 590V400Q90 310 180 310Q270 310 270 400V590Z"/><path d="M330 550V355Q330 265 420 265Q510 265 510 355V550Z"/>
+ <path d="M1090 550V355Q1090 265 1180 265Q1270 265 1270 355V550Z"/><path d="M1330 590V400Q1330 310 1420 310Q1510 310 1510 400V590Z"/>
+</g>
+<g fill="#b52b3c" stroke="#e6b65a" stroke-width="5"><path d="M250 285 370 330 350 575 250 545Z"/><path d="M1350 285 1230 330 1250 575 1350 545Z"/></g>
+<g fill="#f5c451" opacity=".85"><path d="M310 365l18 35 38 5-28 26 7 38-35-19-35 19 7-38-28-26 38-5Z"/><path d="M1290 365l18 35 38 5-28 26 7 38-35-19-35 19 7-38-28-26 38-5Z"/></g>
+<!-- arena floor and gate -->
+<path d="M0 660 800 520 1600 660V900H0Z" fill="#11121c"/>
+<path d="M500 660 800 485 1100 660" stroke="#d69c42" stroke-width="8" opacity=".8"/>
+<path d="M665 670V520Q665 390 800 390Q935 390 935 520V670Z" fill="#f5c451" opacity=".12" filter="url(#glow)"/>
+<path d="M690 670V520Q690 410 800 410Q910 410 910 520V670" stroke="url(#gold)" stroke-width="14"/>
+<path d="M730 670V530Q730 455 800 455Q870 455 870 530V670" fill="#f5c451" opacity=".18"/>
+<path d="M0 780Q800 640 1600 780M0 850Q800 720 1600 850" stroke="#d99b43" stroke-width="5" opacity=".4"/>
+<ellipse cx="800" cy="770" rx="430" ry="85" stroke="url(#gold)" stroke-width="9" opacity=".85"/>
+<ellipse cx="800" cy="770" rx="300" ry="55" stroke="#f5c451" stroke-width="3" opacity=".45"/>
+<!-- floating golden card -->
+<g transform="translate(800 320) rotate(-9)"><rect x="-88" y="-128" width="176" height="256" rx="18" fill="#f5c451" opacity=".2" filter="url(#glow)"/><rect x="-72" y="-112" width="144" height="224" rx="15" fill="#17121a" stroke="url(#gold)" stroke-width="10"/><rect x="-55" y="-95" width="110" height="190" rx="9" stroke="#f5c451" stroke-width="2"/><path d="M0-62 19-15 68-10 31 22 42 70 0 45-42 70-31 22-68-10-19-15Z" fill="url(#gold)"/></g>
+<!-- cyan fighter silhouette -->
+<g transform="translate(300 610)">
+ <path d="M-175 280Q-210 150-140 75L-65 10-10-85 65-100 115-40 175 0 130 100 190 280Z" fill="#062a43" stroke="#19c9f4" stroke-width="13"/>
+ <path d="M-60-90Q-105-165-25-210L60-175 85-90 40-30-25-40Z" fill="#0a1523" stroke="#39e8ff" stroke-width="12"/>
+ <path d="M-35-180-105-230-35-218 30-255 80-190 35-205Z" fill="#12bde8"/>
+ <path d="M-110 35-235 105-205 165-70 100M100 20 210 100 185 160 65 100" stroke="#2bdfff" stroke-width="30" stroke-linecap="round"/>
+ <path d="M-80 80 0 125 100 75 80 245-70 245Z" fill="#103c56" stroke="#f5c451" stroke-width="8"/>
+</g>
+<!-- red fighter silhouette -->
+<g transform="translate(1300 610)">
+ <path d="M175 280Q210 150 140 75L65 10 10-85-65-100-115-40-175 0-130 100-190 280Z" fill="#451321" stroke="#ff674e" stroke-width="13"/>
+ <path d="M60-90Q105-165 25-210L-60-175-85-90-40-30 25-40Z" fill="#19101a" stroke="#ff9c55" stroke-width="12"/>
+ <path d="M35-180 105-230 35-218-30-255-80-190-35-205Z" fill="#f3473e"/>
+ <path d="M110 35 235 105 205 165 70 100M-100 20-210 100-185 160-65 100" stroke="#ff744e" stroke-width="30" stroke-linecap="round"/>
+ <path d="M80 80 0 125-100 75-80 245 70 245Z" fill="#63202b" stroke="#f5c451" stroke-width="8"/>
+</g>
+<g fill="#f5c451"><circle cx="180" cy="190" r="6"/><circle cx="1420" cy="160" r="6"/><circle cx="540" cy="270" r="5"/><circle cx="1060" cy="220" r="5"/><circle cx="650" cy="480" r="5"/><circle cx="970" cy="490" r="5"/></g>
+<g fill="#f5c451" opacity=".7"><path d="M0 650q40-55 70 0-30 45-70 0Z"/><path d="M1530 640q40-55 70 0-30 45-70 0Z"/><path d="M580 180l8 25 25 8-25 8-8 25-8-25-25-8 25-8Z"/><path d="M1020 160l8 25 25 8-25 8-8 25-8-25-25-8 25-8Z"/></g>
+</svg>
