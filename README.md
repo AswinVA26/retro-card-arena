@@ -76,3 +76,31 @@ Run `npm run cap:sync` on macOS, then open the project in Xcode. A signed archiv
 ### Mobile backend
 
 The native app connects to `https://retro-card-arena.onrender.com` for online matches. Configure `VITE_SOCKET_URL` in `.env.mobile` if the backend URL changes.
+
+
+## Firebase accounts, profiles and player progression
+
+The web client is connected to the Firebase project `retro-card-arena`. The Firebase web config in `src/firebase.ts` is public client configuration; never put a Firebase service-account key in the frontend or commit it to Git.
+
+### Firebase Console setup
+
+1. In **Authentication → Sign-in method**, enable **Google** and choose a support email.
+2. In **Authentication → Settings → Authorized domains**, add `retro-card-arena.onrender.com` and keep `localhost` for local development.
+3. Create a **Cloud Firestore** database.
+4. Open **Firestore → Rules**, paste the contents of `firestore.rules`, and publish. Players can read their own profile and edit only their display name and bio. Stats and awards are server-managed.
+5. For server-side player progression, open **Project settings → Service accounts → Generate new private key**. Keep the downloaded JSON private. In the Render service environment, add `FIREBASE_SERVICE_ACCOUNT_JSON` and paste the complete service-account JSON as its value. Do not commit it or send it in chat. Redeploy the Render service after saving it.
+
+### What is included
+
+- Google sign-in on the web app.
+- A persistent Firestore player profile with editable display name and bio.
+- Match wins, losses, draws, total matches, XP, level and awards displayed in the account panel.
+- Server-side Firebase ID-token verification when the Admin service credential is configured.
+- Online match results are written only when both players are signed in. The server validates selected fighter IDs and uses its own canonical 100-card deck before calculating the result.
+- Awards currently include First Victory, Arena Regular (10 matches) and Champion x10 (10 wins). XP and level are awarded from online match outcomes.
+
+CPU quick-battle results are currently local-only and are not included in the persistent account record.
+
+### Native app sign-in note
+
+The current Google popup flow is for the web app. The Android/iOS native apps still need their Firebase native app registrations and native Google sign-in configuration (Android package `com.retrocardarena.game`, SHA certificate fingerprints, `google-services.json`, and the iOS `GoogleService-Info.plist`). Do not assume Google popup sign-in will work inside the native WebView. Complete the native setup before distributing a new APK as a Google-login-enabled build.
