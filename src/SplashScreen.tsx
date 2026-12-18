@@ -9,12 +9,11 @@ function LoadingSplash() {
   useEffect(() => {
     const started = Date.now();
     const timer = window.setInterval(() => {
-      const elapsed = Date.now() - started;
-      const next = Math.min(100, Math.round((elapsed / 2600) * 100));
+      const next = Math.min(100, Math.round(((Date.now() - started) / 3000) * 100));
       setProgress(next);
       if (next >= 100) {
         window.clearInterval(timer);
-        window.setTimeout(() => setLeaving(true), 300);
+        window.setTimeout(() => setLeaving(true), 350);
       }
     }, 35);
     return () => window.clearInterval(timer);
@@ -26,18 +25,18 @@ function LoadingSplash() {
     <div className="launch-screen" role="status" aria-label="Loading Retro Card Arena">
       <div className="launch-cover" />
       <div className="launch-vignette" />
-      <div className="launch-content">
-        <img className="launch-logo" src="/app-icon.svg" alt="Retro Card Arena logo" />
-        <div className="launch-eyebrow">THE ULTIMATE CARD SHOWDOWN</div>
-        <h1 className="launch-title">RETRO CARD <em>ARENA</em></h1>
-        <p className="launch-tagline">COLLECT · CHOOSE · CONQUER</p>
-        <div className="launch-loader">
-          <div className="launch-loader-top"><span>INITIALIZING ARENA</span><b>{progress}%</b></div>
-          <div className="launch-track"><span style={{ width: `${progress}%` }} /></div>
-          <div className="launch-loader-bottom"><span>PREPARING YOUR FIGHTERS</span><span>✦</span></div>
-        </div>
+      <div className="launch-flying-cards" aria-hidden="true">
+        <span className="launch-card launch-card-one">✦</span>
+        <span className="launch-card launch-card-two">ϟ</span>
+        <span className="launch-card launch-card-three">❄</span>
+        <span className="launch-card launch-card-four">☾</span>
       </div>
-      <div className="launch-footer">ORIGINAL CHAMPIONS · GLOBAL BATTLES</div>
+      <div className="launch-loader">
+        <div className="launch-loader-top"><span>ENTERING THE ARENA</span><b>{progress}%</b></div>
+        <div className="launch-track"><span style={{ width: `${progress}%` }} /></div>
+        <div className="launch-loader-bottom"><span>PREPARING YOUR FIGHTERS</span><span>✦</span></div>
+      </div>
+      <div className="launch-footer">COLLECT · CHOOSE · CONQUER</div>
     </div>
   );
 }
