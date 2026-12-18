@@ -35,32 +35,20 @@ All included characters and visual treatments are original fictional placeholder
 
 ## Card artwork and asset licensing
 
-The 100 fighter identities, names, stats and descriptions are original game content. Card illustrations now use rendered 3D fantasy card artwork from **Quaternius – 3D Card Kit: Fantasy**, sourced from Wikimedia Commons. The original pack's creator identifies it as **CC0 1.0** and explicitly permits personal, educational and commercial use. The free Standard pack contains 30 models; the card UI cycles those illustrations across the 100 original fighters.
+The current game uses original procedural low-poly 3D fighter models generated in `src/Fighter3D.tsx`. The model geometry and rendering implementation are dedicated to CC0 1.0 in `ARTWORK-LICENSE.md`. Each of the 100 fighter IDs deterministically produces a different combination of body proportions, helmet, armor, accessories, weapon silhouette and colors. These are rendered as genuine 3D meshes in the card UI; they are not 100 separately sculpted mesh files.
 
-- Creator's pack and licence: https://quaternius.itch.io/3d-card-kit-fantasy
-- Official Quaternius pack page: https://quaternius.com/packs/3dcardkitfantasy.html
-- Creator's licence FAQ: https://quaternius.com/faq.html
-- Publicly hosted card renders: https://commons.wikimedia.org/wiki/Category:3D_cards_by_Quaternius
-- CC0 1.0 deed: https://creativecommons.org/publicdomain/zero/1.0/
-
-The current UI loads the card renders from Wikimedia Commons thumbnails rather than bundling the 3D model files. The card images are shared across the roster; they are not 100 individually unique 3D models. Keep this source and licence record with the project. CC0 covers copyright rights in the contributed artwork; it does not automatically clear unrelated trademarks, privacy, publicity or other third-party rights. Review those separately before commercial release.
-
-
-## Original 3D fighter artwork
-
-The 100 roster portraits are generated as individual low-poly 3D characters in `src/Fighter3D.tsx`. Each fighter gets a deterministic combination of body proportions, armor, headgear, accessories, weapon silhouette and material colors from its card identity. The geometry and rendering code is original project content and is dedicated to **CC0 1.0** in `ARTWORK-LICENSE.md`. No third-party character likenesses or logos are used. These are procedural 3D models rendered in the card UI, not 100 separately sculpted source meshes.
+The previous Quaternius card-render thumbnails are no longer used as the fighter portraits. Additional creator-published CC0 packs reviewed for future expansion are listed in `ARTWORK-LICENSE.md`. Always preserve the original license file with any external asset pack you later add.
 
 ## Android and iOS app
 
-The web game is wrapped with Capacitor so the same React app can run on Android, iOS and the web.
+The React game is wrapped with Capacitor, so the same game code runs on the web, Android and iOS.
 
 ### Local setup
+
 Requires Node.js 20+, Android Studio + Android SDK for Android, and macOS + Xcode for iOS.
 
 ```bash
 npm install
-npm install @capacitor/core@^7.6.11 @capacitor/android@^7.6.11 @capacitor/ios@^7.6.11
-npm install -D @capacitor/cli@^7.6.11
 npx cap add android
 npx cap add ios
 npm run cap:sync
@@ -69,20 +57,22 @@ npx cap open android
 npx cap open ios
 ```
 
-The `.env.mobile` build mode points native apps at the deployed Socket.IO server. The native package contains the UI bundle; multiplayer still requires an internet connection.
+The `.env.mobile` build mode points native apps at the deployed Socket.IO server. The native package contains the UI bundle; online multiplayer requires an internet connection.
 
 ### Build Android APK
+
 ```bash
 npm run cap:sync
 cd android
 ./gradlew assembleDebug
-``
-The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
+```
 
-GitHub Actions can also build a debug APK from the `main` branch using the **Android APK** workflow. A debug APK is for testing; a signed release build and Google Play developer account are needed for store publication.
+The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds a debug APK from `main` and stores it as an artifact. A signed release build and Google Play developer account are required for store publication.
 
 ### iOS
-Run `npm run cap:sync` on macOS, then open the project in Xcode. A signed archive and Apple Developer account are required for App Store distribution. Windows can prepare the shared React/Capacitor code and Android app, but it cannot run Xcode locally.
+
+Run `npm run cap:sync` on macOS, then open the project in Xcode. A signed archive and Apple Developer account are required for App Store distribution. Windows can prepare the shared React/Capacitor code and Android app, but it cannot run Xcode locally. The manual **iOS Simulator Build** workflow produces an unsigned simulator build for testing, not an App Store IPA.
 
 ### Mobile backend
-The native app connects to `https://retro-card-arena.onrender.com` for online matches. Keep the backend URL configurable through `VITE_SOCKET_URL` when deploying a different server.
+
+The native app connects to `https://retro-card-arena.onrender.com` for online matches. Configure `VITE_SOCKET_URL` in `.env.mobile` if the backend URL changes.
