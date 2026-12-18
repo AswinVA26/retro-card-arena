@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Fighter3D from './Fighter3D';
 import { io, Socket } from 'socket.io-client';
 
 type Stat='power'|'speed'|'defence'|'skill'|'energy';
@@ -112,45 +113,13 @@ const STATS:{key:Stat;label:string;icon:string;hint:string}[]=[
 {key:'skill',label:'SKILL',icon:'✧',hint:'Technique'},
 {key:'energy',label:'ENERGY',icon:'ϟ',hint:'Special ability'}
 ];
-const CARD_ARTWORKS:string[]=[
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Quaternius_-_3D_Card_Kit_-_Fantasy_-_1_Fireball.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_1_Fireball.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Quaternius_-_3D_Card_Kit_-_Fantasy_-_2_TrenchcoatMushrooms.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_2_TrenchcoatMushrooms.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Quaternius_-_3D_Card_Kit_-_Fantasy_-_3_Monk.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_3_Monk.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Quaternius_-_3D_Card_Kit_-_Fantasy_-_4_Market.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_4_Market.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Quaternius_-_3D_Card_Kit_-_Fantasy_-_5_Steal.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_5_Steal.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Quaternius_-_3D_Card_Kit_-_Fantasy_-_6_King.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_6_King.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Quaternius_-_3D_Card_Kit_-_Fantasy_-_7_Stink_Trap.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_7_Stink_Trap.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Quaternius_-_3D_Card_Kit_-_Fantasy_-_8_Lightning_Wizard.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_8_Lightning_Wizard.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Quaternius_-_3D_Card_Kit_-_Fantasy_-_9_Hypnosis.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_9_Hypnosis.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Quaternius_-_3D_Card_Kit_-_Fantasy_-_10_Beehive.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_10_Beehive.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Quaternius_-_3D_Card_Kit_-_Fantasy_-_11_Polinization.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_11_Polinization.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Quaternius_-_3D_Card_Kit_-_Fantasy_-_12_Mimic.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_12_Mimic.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Quaternius_-_3D_Card_Kit_-_Fantasy_-_13_Sea_Monster.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_13_Sea_Monster.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Quaternius_-_3D_Card_Kit_-_Fantasy_-_14_Coin.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_14_Coin.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Quaternius_-_3D_Card_Kit_-_Fantasy_-_15_Cult.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_15_Cult.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Quaternius_-_3D_Card_Kit_-_Fantasy_-_16_Belltowers.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_16_Belltowers.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Quaternius_-_3D_Card_Kit_-_Fantasy_-_17_Rebirth.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_17_Rebirth.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Quaternius_-_3D_Card_Kit_-_Fantasy_-_18_Water_Dragon.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_18_Water_Dragon.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Quaternius_-_3D_Card_Kit_-_Fantasy_-_19_Ocean_Treasure.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_19_Ocean_Treasure.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Quaternius_-_3D_Card_Kit_-_Fantasy_-_20_Element_Fire.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_20_Element_Fire.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Quaternius_-_3D_Card_Kit_-_Fantasy_-_21_Element_Lightning.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_21_Element_Lightning.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Quaternius_-_3D_Card_Kit_-_Fantasy_-_22_Element_Air.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_22_Element_Air.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Quaternius_-_3D_Card_Kit_-_Fantasy_-_23_Element_Water.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_23_Element_Water.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Quaternius_-_3D_Card_Kit_-_Fantasy_-_24_Element_Dark.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_24_Element_Dark.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Quaternius_-_3D_Card_Kit_-_Fantasy_-_25_Element_Earth.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_25_Element_Earth.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Quaternius_-_3D_Card_Kit_-_Fantasy_-_26_BloodRing.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_26_BloodRing.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Quaternius_-_3D_Card_Kit_-_Fantasy_-_27_Book.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_27_Book.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Quaternius_-_3D_Card_Kit_-_Fantasy_-_28_Roll_Dice.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_28_Roll_Dice.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Quaternius_-_3D_Card_Kit_-_Fantasy_-_29_Block.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_29_Block.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Quaternius_-_3D_Card_Kit_-_Fantasy_-_30_Wizard.png/250px-Quaternius_-_3D_Card_Kit_-_Fantasy_-_30_Wizard.png"
-];
 const shuffle=<T,>(a:T[])=>[...a].sort(()=>Math.random()-.5);
 const hand=()=>shuffle(CARDS).slice(0,5);
-const socketClient=()=>io(window.location.origin,{transports:['websocket','polling']});
+const socketClient=()=>io(import.meta.env.VITE_SOCKET_URL||window.location.origin,{transports:['websocket','polling']});
 function CardView({card,onClick,selected=false,small=false}:{card:Card;onClick?:()=>void;selected?:boolean;small?:boolean}){
 return <button type="button" onClick={onClick} className={`card ${card.color} ${selected?'chosen':''} ${small?'small':''}`}>
  <div className="card-meta"><span>{card.rarity} CLASS</span><span>#{card.id.slice(1).padStart(3,'0')}</span></div>
- <div className="card-art"><img className="card-art-image" src={CARD_ARTWORKS[(Number(card.id.slice(1))-1)%CARD_ARTWORKS.length]} alt={`${card.name} 3D fantasy artwork`} loading="lazy" decoding="async" onError={(event)=>{event.currentTarget.style.display='none';event.currentTarget.nextElementSibling?.classList.add('visible')}}/><b className="art-fallback">{card.symbol}</b><span className="spark">✦</span></div>
+ <div className="card-art"><Fighter3D id={card.id} color={card.color} symbol={card.symbol} rarity={card.rarity}/><b className="art-symbol">{card.symbol}</b><span className="spark">✦</span></div>
  <div className="card-name">{card.name}</div><div className="card-sub">{card.title}</div>
  <div className="card-stats">{STATS.map(s=><div key={s.key}><span>{s.icon} {s.label}</span><b>{card[s.key]}</b><i><em style={{width:`${card[s.key]}%`}}/></i></div>)}</div>
  {onClick&&<div className="card-pick">SELECT FIGHTER ↗</div>}
