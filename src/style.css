@@ -34,3 +34,20 @@ button{touch-action:manipulation}
  footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 @media(hover:none){.btn:hover,.card:hover{transform:none}}
+
+/* Firebase player account */
+.nav-right{position:relative}
+.account-area{position:relative;z-index:20}
+.account-trigger{height:36px;max-width:190px;display:flex;align-items:center;gap:8px;padding:4px 9px;border:1px solid #f5c45155;background:#171620;color:#f5c451;border-radius:22px;cursor:pointer;font-size:8px;letter-spacing:.8px}
+.account-trigger img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.account-trigger>span{font-size:17px}.account-trigger b{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-trigger i{font-style:normal;color:#aaa}
+.account-popover{position:absolute;right:0;top:45px;width:min(340px,calc(100vw - 26px));max-height:min(75vh,650px);overflow:auto;padding:19px;background:#171620;border:1px solid #f5c45166;border-radius:12px;box-shadow:0 18px 50px #000d;color:#f5f4f0}
+.account-popover h3{font-size:25px;margin:0 0 8px}.account-popover>p{font-size:10px;line-height:1.6;color:#aaa}.account-google{width:100%;margin:10px 0}
+.account-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}.account-heading img{width:42px;height:42px;border-radius:50%;object-fit:cover}.account-heading b,.account-heading small{display:block}.account-heading b{font-size:13px}.account-heading small{font-size:9px;color:#999;margin-top:4px}
+.account-level{display:flex;justify-content:space-between;padding:11px 12px;background:#f5c45113;border:1px solid #f5c45144;color:#f5c451;font-size:9px;letter-spacing:1px}
+.account-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}.account-stats>div{padding:10px 3px;text-align:center;background:#ffffff08}.account-stats b,.account-stats small{display:block}.account-stats b{font:900 23px 'Barlow Condensed'}.account-stats small{font-size:7px;color:#999;letter-spacing:.7px;margin-top:3px}
+.account-awards{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.account-awards>b{width:100%;font-size:8px;color:#f5c451;letter-spacing:1.3px}.account-awards span{padding:7px 9px;border:1px solid #f5c45144;background:#f5c4510c;border-radius:5px;font-size:9px}.account-awards small{font-size:9px;color:#999}
+.account-secondary{width:100%;margin-top:8px;padding:10px;border:1px solid #ffffff2a;background:#ffffff08;color:#ddd;font-size:8px;letter-spacing:1px;cursor:pointer}
+.profile-edit{display:grid;gap:7px;margin-top:12px}.profile-edit label{font-size:8px;letter-spacing:1px;color:#aaa}.profile-edit input,.profile-edit textarea{width:100%;padding:10px;background:#0d0d14;border:1px solid #ffffff30;color:#fff;font:inherit;font-size:10px}.profile-edit textarea{min-height:65px;resize:vertical}.profile-edit .btn{margin-top:5px}
+.account-message{display:block;margin-top:10px;color:#f5c451;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:520px){.account-trigger{max-width:120px;padding:4px 7px}.account-trigger b{max-width:62px}.account-popover{right:-3px}}
