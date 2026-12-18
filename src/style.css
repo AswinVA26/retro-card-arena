@@ -88,3 +88,9 @@ button{touch-action:manipulation}
  .duel .fighter .card-art{height:108px}
  .collection .card-stats{gap:4px}
 }
+
+
+/* Optimized character artwork from public/characters */
+.card-art .fighter-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;border-radius:7px;display:block;user-select:none}
+.card-art .avatar-fallback{display:grid;place-items:center;color:#fff;font-size:42px;text-shadow:0 0 22px currentColor}
+.card-art .avatar-fallback span{filter:drop-shadow(0 0 12px currentColor)}
