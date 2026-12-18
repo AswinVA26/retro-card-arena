@@ -26,7 +26,6 @@ function LoadingSplash() {
       <div className="launch-cover" />
       <img className="launch-cover-image" src="/loading-cover.webp" alt="" fetchPriority="high" />
       <div className="launch-vignette" />
-      <div className="launch-branding"><span className="launch-brand-kicker">THE ULTIMATE CARD SHOWDOWN</span><h1>RETRO CARD <em>ARENA</em></h1><p>COLLECT · CHOOSE · CONQUER</p></div>
       <div className="launch-flying-cards" aria-hidden="true">
         <span className="launch-card launch-card-one">✦</span>
         <span className="launch-card launch-card-two">ϟ</span>
@@ -34,6 +33,7 @@ function LoadingSplash() {
         <span className="launch-card launch-card-four">☾</span>
       </div>
       <div className="launch-loader">
+        <div className="launch-branding"><span className="launch-brand-kicker">THE ULTIMATE CARD SHOWDOWN</span><h1>RETRO CARD <em>ARENA</em></h1><p>COLLECT · CHOOSE · CONQUER</p></div>
         <div className="launch-loader-top"><span>ENTERING THE ARENA</span><b>{progress}%</b></div>
         <div className="launch-track"><span style={{ width: `${progress}%` }} /></div>
         <div className="launch-loader-bottom"><span>PREPARING YOUR FIGHTERS</span><span>✦</span></div>
