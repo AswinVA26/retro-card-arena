@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) { return request.auth != null && request.auth.uid == uid; }
+    function validInitialStats(s) {
+      return s.wins == 0 && s.losses == 0 && s.draws == 0 &&
+        s.matches == 0 && s.xp == 0 && s.level == 1 && s.awards.size() == 0;
+    }
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create: if signedInAs(uid)
+        && request.resource.data.keys().hasOnly(['displayName','photoURL','bio','stats','createdAt','updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 24
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 120
+        && validInitialStats(request.resource.data.stats);
+      allow update: if signedInAs(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','photoURL','bio','updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 24
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 120;
+      allow delete: if false;
+    }
+  }
+}
