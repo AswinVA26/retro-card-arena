@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: retro-card-arena
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
