@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, updateProfile, type User } from 'firebase/auth';
 import { doc, getDoc, onSnapshot, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db, googleProvider } from './firebase';
+import { Capacitor } from '@capacitor/core';
 
 type PlayerStats = { wins:number; losses:number; draws:number; matches:number; xp:number; level:number; awards:string[] };
 const emptyStats:PlayerStats = { wins:0, losses:0, draws:0, matches:0, xp:0, level:1, awards:[] };
@@ -60,6 +61,7 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
   },[]);
 
   const login=async()=>{
+    if(Capacitor.isNativePlatform()){setMessage('Native Google sign-in needs Android/iOS Firebase app registration. Please sign in on the web version for now.');return;}
     setBusy(true);setMessage('');
     try{await signInWithPopup(auth,googleProvider);setMessage('Google account connected.');}
     catch(e){setMessage(e instanceof Error?e.message:'Google sign-in failed.');}
