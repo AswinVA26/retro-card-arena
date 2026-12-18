@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Fighter3D from './Fighter3D';
 import AuthPanel from './AuthPanel';
+import { onIdTokenChanged } from 'firebase/auth';
+import { auth } from './firebase';
 import { io, Socket } from 'socket.io-client';
 
 type Stat='power'|'speed'|'defence'|'skill'|'energy';
@@ -153,7 +155,8 @@ export default function App(){
  const [busy,setBusy]=useState(false);
  useEffect(()=>{
  const s=socketClient();setSocket(s);
- s.on('connect',()=>{setOnline(true);setMyId(s.id||'')});s.on('disconnect',()=>setOnline(false));
+ const stopToken=onIdTokenChanged(auth,async user=>{if(s.connected){const token=user?await user.getIdToken():'';s.emit('auth:refresh',{token});}});
+ s.on('connect',async()=>{setOnline(true);setMyId(s.id||'');const user=auth.currentUser;const token=user?await user.getIdToken():'';s.emit('auth:refresh',{token});});s.on('disconnect',()=>setOnline(false));
  s.on('room:created',(d:{code:string})=>{setRoomCode(d.code);setRoomStatus('Room created. Waiting for player 2…');});
  s.on('room:joined',(d:{code:string;opponent:string})=>{setRoomCode(d.code);setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena.`);});
  s.on('room:player-joined',(d:{opponent:string})=>{setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena.`);});
@@ -166,7 +169,7 @@ export default function App(){
  setRoomResult(d);setPhase('result');setBusy(false);setRoomStatus(`Round ${d.round} revealed · ${d.stat.toUpperCase()}`);
  });
  s.on('room:next',(d:{round:number})=>{setRound(d.round);setPhase('card');setSelected(null);setEnemy(null);setStat(null);setRoomResult(null);setOwnCardLocked(false);setDeck(hand());setBusy(false);});
- return()=>{s.disconnect()};
+ return()=>{stopToken();s.disconnect()};
  },[]);
  const startBot=()=>{setDeck(hand());setSelected(null);setEnemy(null);setStat(null);setResult(null);setRound(1);setWins(0);setLosses(0);setScreen('battle')};
  const pickBot=(c:Card)=>{if(selected)return;setSelected(c);setEnemy(shuffle(CARDS.filter(x=>x.id!==c.id))[0]);};
