@@ -1,24 +1,22 @@
 # Retro Card Arena
 
-A nostalgic, original-character trading-card battle game. Built with React, TypeScript, Vite, Express and Socket.IO.
+A responsive, original-character trading-card battle game built with React, TypeScript, Vite, Express and Socket.IO.
 
-## Features
-- Responsive desktop and mobile-browser game UI
-- Original fictional champion roster with five comparable stats: Power, Speed, Defence, Skill and Energy
-- Quick matches against a CPU opponent
-- Real-time two-player private rooms using five-character invite codes
-- Collection screen and round-by-round stat comparisons
-- Express health endpoint for hosting platforms
+## Gameplay
+- Each player has a private five-card hand.
+- In private matches, players take turns selecting one card. The other player's card remains hidden.
+- Once both cards are locked, the round's stat chooser gets the next turn. The chooser alternates each round.
+- Both cards are revealed only after the stat category is locked. The higher value wins.
+- Quick CPU matches use the same choose-card-then-choose-stat flow.
+- Original champion roster with Power, Speed, Defence, Skill and Energy.
 
 ## Run locally
 Requires Node.js 20 or newer.
-
 ```bash
 npm install
 npm run dev
 ```
-
-Vite runs the client on http://localhost:5173 and the Socket.IO server on http://localhost:3000.
+Vite uses http://localhost:5173 and the Socket.IO server uses http://localhost:3000.
 
 ## Production
 ```bash
@@ -26,18 +24,10 @@ npm install
 npm run build
 npm start
 ```
+The Express server serves the built client and Socket.IO from one origin. Render Blueprint config is included in `render.yaml`.
 
-The Express server serves the built client and Socket.IO from one origin. The included `render.yaml` describes a free Singapore-region Render web service. Connect this repository in Render and deploy the Blueprint.
-
-## Gameplay notes
-CPU matches run in the browser. Friend rooms use the Socket.IO server and currently keep room state in memory; restarting the service clears active rooms. A room supports two players. Both players must choose a card; the first player's selected stat is used to compare the round. Both players confirm the next round.
-
-## Roadmap
-- Account system and persistent player profiles
-- Card unlocks, progression, deck editing and matchmaking
-- Database-backed match history and leaderboards
-- Moderation, rate limiting and anti-cheat hardening
-- Native Android/iOS clients
+## Current limitations
+Private room state is in memory and clears on server restart. Rooms support two players. This is an MVP: add persistent accounts, server-authoritative card inventory/stat validation, match history, anti-cheat, moderation and native mobile clients before commercial launch.
 
 ## Intellectual property
-All included characters, names and visual treatments are original placeholders for this project. Do not add third-party franchise characters, logos, names or artwork to a public/commercial release without the relevant licences.
+All included characters and visual treatments are original fictional placeholders. Do not use WWE, Pokémon, Power Rangers or other third-party names, logos, characters or artwork in a public/commercial release without the appropriate licences. Create licensed content only with permission.

@@ -1,42 +1,48 @@
 import { useEffect, useMemo, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-type Stat = 'power' | 'speed' | 'defence' | 'skill' | 'energy';
-type Card = { id: string; name: string; title: string; rarity: string; power: number; speed: number; defence: number; skill: number; energy: number; symbol: string; color: string; quote: string };
-const CARDS: Card[] = [
- {id:'c1',name:'VOLT RANGER',title:'Storm Vanguard',rarity:'LEGENDARY',power:94,speed:88,defence:78,skill:91,energy:96,symbol:'ϟ',color:'cyan',quote:'Strike before the thunder.'},
- {id:'c2',name:'IRON TITAN',title:'The Unbreakable',rarity:'EPIC',power:98,speed:54,defence:99,skill:72,energy:80,symbol:'⬟',color:'red',quote:'Stand your ground.'},
- {id:'c3',name:'PHANTOM X',title:'Shadow Runner',rarity:'LEGENDARY',power:78,speed:99,defence:65,skill:95,energy:88,symbol:'影',color:'violet',quote:'You never saw me coming.'},
- {id:'c4',name:'NOVA STRIKE',title:'Cosmic Brawler',rarity:'EPIC',power:91,speed:82,defence:83,skill:87,energy:92,symbol:'✦',color:'gold',quote:'Born beyond the stars.'},
- {id:'c5',name:'FROST BITE',title:'Glacier Guardian',rarity:'RARE',power:82,speed:76,defence:94,skill:79,energy:85,symbol:'❄',color:'ice',quote:'Cold hands. Clear focus.'},
- {id:'c6',name:'WILD FANG',title:'Savage Instinct',rarity:'RARE',power:89,speed:93,defence:70,skill:77,energy:81,symbol:'牙',color:'green',quote:'Trust your instincts.'},
- {id:'c7',name:'SOLARIS',title:'Dawn Champion',rarity:'EPIC',power:86,speed:84,defence:86,skill:90,energy:98,symbol:'☼',color:'orange',quote:'The light always returns.'},
- {id:'c8',name:'ZERO GRAV',title:'Gravity Breaker',rarity:'RARE',power:84,speed:90,defence:80,skill:84,energy:89,symbol:'◎',color:'blue',quote:'Defy every limit.'}
+type Stat='power'|'speed'|'defence'|'skill'|'energy';
+type Card={id:string;name:string;title:string;rarity:string;power:number;speed:number;defence:number;skill:number;energy:number;symbol:string;color:string;quote:string};
+const CARDS:Card[]=[
+{id:'c1',name:'VOLT RANGER',title:'Storm Vanguard',rarity:'LEGEND',power:94,speed:88,defence:78,skill:91,energy:96,symbol:'ϟ',color:'cyan',quote:'Strike before the thunder.'},
+{id:'c2',name:'IRON TITAN',title:'The Unbreakable',rarity:'EPIC',power:98,speed:54,defence:99,skill:72,energy:80,symbol:'⬟',color:'red',quote:'Stand your ground.'},
+{id:'c3',name:'PHANTOM X',title:'Shadow Runner',rarity:'LEGEND',power:78,speed:99,defence:65,skill:95,energy:88,symbol:'影',color:'violet',quote:'You never saw me coming.'},
+{id:'c4',name:'NOVA STRIKE',title:'Cosmic Brawler',rarity:'EPIC',power:91,speed:82,defence:83,skill:87,energy:92,symbol:'✦',color:'gold',quote:'Born beyond the stars.'},
+{id:'c5',name:'FROST BITE',title:'Glacier Guardian',rarity:'RARE',power:82,speed:76,defence:94,skill:79,energy:85,symbol:'❄',color:'ice',quote:'Cold hands. Clear focus.'},
+{id:'c6',name:'WILD FANG',title:'Savage Instinct',rarity:'RARE',power:89,speed:93,defence:70,skill:77,energy:81,symbol:'牙',color:'green',quote:'Trust your instincts.'},
+{id:'c7',name:'SOLARIS',title:'Dawn Champion',rarity:'EPIC',power:86,speed:84,defence:86,skill:90,energy:98,symbol:'☼',color:'orange',quote:'The light always returns.'},
+{id:'c8',name:'ZERO GRAV',title:'Gravity Breaker',rarity:'RARE',power:84,speed:90,defence:80,skill:84,energy:89,symbol:'◎',color:'blue',quote:'Defy every limit.'}
 ];
-const STAT_LABELS: {key:Stat;label:string;icon:string}[] = [{key:'power',label:'POWER',icon:'✹'},{key:'speed',label:'SPEED',icon:'➤'},{key:'defence',label:'DEFENCE',icon:'⬡'},{key:'skill',label:'SKILL',icon:'✧'},{key:'energy',label:'ENERGY',icon:'ϟ'}];
-const choose = (arr: Card[]) => [...arr].sort(()=>Math.random()-.5);
-const makeDeck = () => choose(CARDS).slice(0,5);
-const total = (c:Card) => c.power+c.speed+c.defence+c.skill+c.energy;
-const getSocket = () => io(window.location.origin, { autoConnect: true, transports:['websocket','polling'] });
-function CardView({card,selected,onClick,compact=false}:{card:Card;selected?:boolean;onClick?:()=>void;compact?:boolean}) {
- return <button className={`playing-card ${card.color} ${selected?'selected':''} ${compact?'compact':''}`} onClick={onClick} type="button">
-  <div className="card-top"><span>{card.rarity}</span><span>#{card.id.slice(1).padStart(3,'0')}</span></div>
-  <div className="art"><div className="orbit orbit-a"/><div className="orbit orbit-b"/><span className="hero-symbol">{card.symbol}</span><span className="art-glow"/></div>
-  <div className="card-name">{card.name}</div><div className="card-title">{card.title}</div>
-  <div className="stat-grid">{STAT_LABELS.map(s=><div key={s.key}><span>{s.icon} {s.label}</span><b>{card[s.key]}</b><i><em style={{width:`${card[s.key]}%`}}/></i></div>)}</div>
-  {!compact && <div className="card-quote">“{card.quote}”</div>}
- </button>;
-}
-export default function App() {
- const [deck,setDeck]=useState<Card[]>(()=>makeDeck());
+const STATS:{key:Stat;label:string;icon:string;hint:string}[]=[
+{key:'power',label:'POWER',icon:'✹',hint:'Raw strength'},
+{key:'speed',label:'SPEED',icon:'➤',hint:'Quickness & agility'},
+{key:'defence',label:'DEFENCE',icon:'⬡',hint:'Durability'},
+{key:'skill',label:'SKILL',icon:'✧',hint:'Technique'},
+{key:'energy',label:'ENERGY',icon:'ϟ',hint:'Special ability'}
+];
+const shuffle=<T,>(a:T[])=>[...a].sort(()=>Math.random()-.5);
+const hand=()=>shuffle(CARDS).slice(0,5);
+const socketClient=()=>io(window.location.origin,{transports:['websocket','polling']});
+function CardView({card,onClick,selected=false,small=false}:{card:Card;onClick?:()=>void;selected?:boolean;small?:boolean}){
+return <button type="button" onClick={onClick} className={`card ${card.color} ${selected?'chosen':''} ${small?'small':''}`}>
+ <div className="card-meta"><span>{card.rarity} CLASS</span><span>#{card.id.slice(1).padStart(3,'0')}</span></div>
+ <div className="card-art"><div className="sigil-ring"/><b>{card.symbol}</b><span className="spark">✦</span></div>
+ <div className="card-name">{card.name}</div><div className="card-sub">{card.title}</div>
+ <div className="card-stats">{STATS.map(s=><div key={s.key}><span>{s.icon} {s.label}</span><b>{card[s.key]}</b><i><em style={{width:`${card[s.key]}%`}}/></i></div>)}</div>
+ {onClick&&<div className="card-pick">SELECT FIGHTER ↗</div>}
+</button>}
+function CardBack({small=false}:{small?:boolean}){return <div className={`card-back ${small?'small':''}`}><div className="back-frame"><span>R</span><b>HIDDEN<br/>FIGHTER</b><i>✦</i></div><small>REVEAL AFTER STAT LOCK</small></div>}
+type RoundResult={you:Card;them:Card;winner:string;stat:Stat;yourValue:number;theirValue:number};
+export default function App(){
  const [screen,setScreen]=useState<'home'|'battle'|'room'|'collection'>('home');
- const [mode,setMode]=useState<'bot'|'friend'>('bot');
+ const [deck,setDeck]=useState<Card[]>(hand);
  const [selected,setSelected]=useState<Card|null>(null);
  const [enemy,setEnemy]=useState<Card|null>(null);
+ const [stat,setStat]=useState<Stat|null>(null);
  const [round,setRound]=useState(1);
  const [wins,setWins]=useState(0);
  const [losses,setLosses]=useState(0);
- const [message,setMessage]=useState('Choose a card to begin your battle.');
+ const [result,setResult]=useState<RoundResult|null>(null);
  const [roomCode,setRoomCode]=useState('');
  const [joinCode,setJoinCode]=useState('');
  const [playerName,setPlayerName]=useState(()=>localStorage.getItem('rca-name')||'PLAYER ONE');
@@ -44,41 +50,63 @@ export default function App() {
  const [online,setOnline]=useState(false);
  const [roomStatus,setRoomStatus]=useState('Create a room or join a friend.');
  const [roomOpponent,setRoomOpponent]=useState('');
- const [roomRound,setRoomRound]=useState<{you:Card;them:Card;winner:string}|null>(null);
- const [busy,setBusy]=useState(false);
- const [lastStat,setLastStat]=useState<Stat>('power');
+ const [phase,setPhase]=useState<'waiting'|'card'|'stat'|'result'>('waiting');
+ const [turn,setTurn]=useState('');
+ const [myId,setMyId]=useState('');
+ const [ownCardLocked,setOwnCardLocked]=useState(false);
+ const [roomResult,setRoomResult]=useState<{cards:Record<string,Card>;winner:string;stat:Stat;values:Record<string,number>;names:Record<string,string>}|null>(null);
  const [copied,setCopied]=useState(false);
- useEffect(()=>{const s=getSocket();setSocket(s);s.on('connect',()=>setOnline(true));s.on('disconnect',()=>setOnline(false));
-  s.on('room:created',(d:{code:string})=>{setRoomCode(d.code);setRoomStatus('Waiting for your rival to join…');});
-  s.on('room:joined',(d:{code:string;opponent:string})=>{setRoomCode(d.code);setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena!`);});
-  s.on('room:player-joined',(d:{opponent:string})=>{setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena!`);});
-  s.on('room:error',(d:{message:string})=>setRoomStatus(d.message));
-  s.on('battle:played',(d:{round:number;playerName:string;card:Card})=>setRoomStatus(`${d.playerName} has locked in a card for round ${d.round}.`));
-  s.on('battle:result',(d:{round:number;stat:Stat;winner:string;cards:{[key:string]:Card};names:{[key:string]:string}})=>{const playerId=s.id;const myCard=playerId?d.cards[playerId]:undefined;const rivalEntry=Object.entries(d.cards).find(([id])=>id!==playerId);const rivalCard=rivalEntry?.[1];if(myCard&&rivalCard)setRoomRound({you:myCard,them:rivalCard,winner:d.winner});setRoomStatus(`Round ${d.round} complete · ${d.stat.toUpperCase()} comparison`);setBusy(false);});
-  s.on('room:next',(d:{round:number})=>{setRoomRound(null);setRoomStatus(`Round ${d.round} — choose your card.`);setBusy(false);});
-  return()=>{s.disconnect();};},[]);
- const startBot=()=>{setMode('bot');setDeck(makeDeck());setSelected(null);setEnemy(null);setRound(1);setMessage('Pick a card. Your rival is waiting.');setScreen('battle');};
- const playBot=(card:Card)=>{if(selected)return;const rival=choose(CARDS.filter(c=>c.id!==card.id))[0];const stat=STAT_LABELS[Math.floor(Math.random()*STAT_LABELS.length)].key;setLastStat(stat);setSelected(card);setEnemy(rival);const won=card[stat]>=rival[stat];setMessage(`${card[stat]} vs ${rival[stat]} · ${won?'YOU WIN THIS ROUND!':'RIVAL TAKES THIS ROUND'}`);if(won)setWins(v=>v+1);else setLosses(v=>v+1);};
- const nextRound=()=>{setDeck(makeDeck());setSelected(null);setEnemy(null);setRound(r=>r+1);setMessage('New round. Choose your next champion.');};
- const createRoom=()=>{if(!socket)return;socket.emit('room:create',{name:playerName});setScreen('room');setMode('friend');setRoomRound(null);};
- const joinRoom=()=>{if(!socket||joinCode.trim().length!==5)return;socket.emit('room:join',{code:joinCode.trim().toUpperCase(),name:playerName});setScreen('room');setMode('friend');};
- const playOnline=(card:Card)=>{if(!socket||busy||!roomCode)return;setBusy(true);socket.emit('battle:play',{code:roomCode,card,stat:lastStat});setRoomStatus('Card locked. Waiting for your rival…');};
- const nextOnline=()=>{socket?.emit('battle:next',{code:roomCode});setRoomRound(null);};
- const copyCode=async()=>{await navigator.clipboard?.writeText(roomCode);setCopied(true);setTimeout(()=>setCopied(false),1500);};
- const currentScore=useMemo(()=>wins+losses,[wins,losses]);
- return <div className="app-shell">
-  <header className="topbar"><button className="brand" onClick={()=>setScreen('home')}><span className="brand-mark">R<span>✦</span></span><span>RETRO <b>CARD ARENA</b><small>THE CLASSIC NEVER DIES</small></span></button><div className="top-right"><span className="online"><i className={online?'live':''}/>{online?'SERVER ONLINE':'OFFLINE MODE'}</span><div className="avatar">P1</div></div></header>
-  <main>
-  {screen==='home'&&<section className="home">
-   <div className="hero-copy"><div className="eyebrow"><span/> THE NEXT GENERATION OF PLAY</div><h1>YOUR CHILDHOOD.<br/><em>RELOADED.</em></h1><p>Collect legendary fighters. Compare their powers. Challenge your friends. The arena is yours.</p><div className="hero-actions"><button className="primary-btn" onClick={startBot}>⚔ START BATTLE <span>→</span></button><button className="secondary-btn" onClick={()=>setScreen('room')}>＋ PLAY WITH FRIENDS</button></div><div className="hero-foot"><span>✦ 8 ORIGINAL CHAMPIONS</span><span>✦ 5 BATTLE STATS</span><span>✦ REAL-TIME DUELS</span></div></div>
-   <div className="hero-display"><div className="display-ring"/><div className="floating-tag tag-one">POWER <b>98</b></div><div className="floating-tag tag-two">LEGENDARY <b>✦</b></div><div className="hero-card-stack"><CardView card={CARDS[0]} compact/><CardView card={CARDS[2]} compact/></div><div className="display-caption">CHOOSE YOUR LEGEND <span>EST. 1999 · REIMAGINED</span></div></div>
-   <div className="feature-strip"><div><b>01</b><span><strong>COLLECT</strong><small>Build your dream deck</small></span></div><div><b>02</b><span><strong>COMPARE</strong><small>Five stats. One winner.</small></span></div><div><b>03</b><span><strong>CONQUER</strong><small>Beat bots or your friends</small></span></div></div>
-  </section>}
-  {screen==='battle'&&<section className="battle-screen"><div className="section-head"><div><div className="eyebrow">QUICK MATCH · VS CPU</div><h2>THE <em>ARENA</em></h2></div><button className="text-btn" onClick={()=>setScreen('home')}>← EXIT BATTLE</button></div><div className="battle-score"><span>ROUND <b>{round}</b></span><span>W <b>{wins}</b> &nbsp; L <b>{losses}</b></span></div><div className="versus"><div className="fighter"><div className="fighter-label">YOUR CHAMPION</div>{selected?<CardView card={selected}/>:<div className="card-placeholder"><span>?</span><b>SELECT A CARD</b></div>}</div><div className="vs-mark">VS<span>✦</span></div><div className="fighter"><div className="fighter-label">CPU RIVAL</div>{enemy?<CardView card={enemy}/>:<div className="card-placeholder enemy"><span>?</span><b>AWAITING OPPONENT</b></div>}</div></div><div className="battle-message">{message}</div>{selected?<button className="primary-btn center-btn" onClick={nextRound}>NEXT ROUND →</button>:<div className="hand-area"><div className="hand-title">YOUR HAND <span>CHOOSE ONE CARD TO PLAY</span></div><div className="hand">{deck.map(c=><CardView key={c.id} card={c} compact onClick={()=>playBot(c)}/>)}</div></div>}</section>}
-  {screen==='room'&&<section className="room-screen"><div className="section-head"><div><div className="eyebrow">FRIEND MATCH · LIVE MULTIPLAYER</div><h2>PRIVATE <em>ARENA</em></h2></div><button className="text-btn" onClick={()=>setScreen('home')}>← BACK HOME</button></div><div className="room-panel"><div className="room-icon">⌘</div><h3>BRING YOUR <em>RIVAL.</em></h3><p>Create a private room and share the code, or enter a friend's code to join their battle.</p><label className="field-label">YOUR PLAYER NAME</label><input className="field" value={playerName} maxLength={16} onChange={e=>{setPlayerName(e.target.value.toUpperCase());localStorage.setItem('rca-name',e.target.value.toUpperCase());}}/><div className="room-actions"><button className="primary-btn" onClick={createRoom}>＋ CREATE ROOM</button><div className="join-box"><input className="field code-input" placeholder="ROOM CODE" maxLength={5} value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())}/><button className="secondary-btn" onClick={joinRoom} disabled={joinCode.trim().length!==5}>JOIN ROOM →</button></div></div>{roomCode&&<div className="room-code"><span>YOUR ROOM CODE</span><strong>{roomCode}</strong><button onClick={copyCode}>{copied?'COPIED ✓':'COPY CODE'}</button></div>}<div className="room-status"><i className={online?'live':''}/>{roomStatus}</div>{roomOpponent&&<div className="opponent-chip">⚔ RIVAL CONNECTED: <b>{roomOpponent}</b></div>}</div>
- {roomCode&&roomOpponent&&<div className="online-battle"><div className="stat-select"><span>CHOOSE THE STAT TO COMPARE</span>{STAT_LABELS.map(s=><button className={lastStat===s.key?'active':''} onClick={()=>setLastStat(s.key)} key={s.key}>{s.label}</button>)}</div>{roomRound?<div className="round-result"><h3>ROUND RESULT</h3><div className="round-cards"><CardView card={roomRound.you} compact/><b>{roomRound.winner==='tie'?'TIE':roomRound.winner===socket?.id?'YOU WIN':'RIVAL WINS'}</b><CardView card={roomRound.them} compact/></div><button className="primary-btn" onClick={nextOnline}>NEXT ROUND →</button></div>:<><div className="hand-title">PICK YOUR BATTLE CARD</div><div className="hand">{deck.map(c=><CardView key={c.id} card={c} compact onClick={()=>playOnline(c)}/>)}</div>{busy&&<p className="waiting">CARD LOCKED · WAITING FOR RIVAL…</p>}</>}</div>}</section>}
-  {screen==='collection'&&<section><div className="section-head"><div><div className="eyebrow">YOUR CURRENT ROSTER</div><h2>THE <em>COLLECTION</em></h2></div></div><div className="collection-grid">{CARDS.map(c=><CardView key={c.id} card={c}/>)}</div></section>}
-  </main>
-  <footer><span>RETRO CARD ARENA © 2026</span><span>BUILT FOR THE LOVE OF THE GAME <b>✦</b></span><button onClick={()=>setScreen('collection')}>VIEW COLLECTION →</button></footer>
+ const [busy,setBusy]=useState(false);
+ useEffect(()=>{
+ const s=socketClient();setSocket(s);
+ s.on('connect',()=>{setOnline(true);setMyId(s.id||'')});s.on('disconnect',()=>setOnline(false));
+ s.on('room:created',(d:{code:string})=>{setRoomCode(d.code);setRoomStatus('Room created. Waiting for player 2…');});
+ s.on('room:joined',(d:{code:string;opponent:string})=>{setRoomCode(d.code);setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena.`);});
+ s.on('room:player-joined',(d:{opponent:string})=>{setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena.`);});
+ s.on('room:error',(d:{message:string})=>{setRoomStatus(d.message);setBusy(false)});
+ s.on('battle:state',(d:{round:number;phase:'card'|'stat'|'result';turnPlayerId:string;turnName:string;ownCardLocked:boolean;selectedCount:number})=>{
+ setRound(d.round);setPhase(d.phase);setTurn(d.turnPlayerId);setOwnCardLocked(d.ownCardLocked);setBusy(false);
+ setRoomStatus(d.phase==='card'?(d.turnPlayerId===s.id?'Your turn: choose a card from your hand.':`Waiting for ${d.turnName} to choose a card…`):d.phase==='stat'?(d.turnPlayerId===s.id?'Both fighters are locked. Choose the stat to compare.':`Waiting for ${d.turnName} to choose a stat…`):'Round complete.');
+ });
+ s.on('battle:result',(d:{round:number;winner:string;stat:Stat;cards:Record<string,Card>;values:Record<string,number>;names:Record<string,string>})=>{
+ setRoomResult(d);setPhase('result');setBusy(false);setRoomStatus(`Round ${d.round} revealed · ${d.stat.toUpperCase()}`);
+ });
+ s.on('room:next',(d:{round:number})=>{setRound(d.round);setPhase('card');setSelected(null);setEnemy(null);setStat(null);setRoomResult(null);setOwnCardLocked(false);setDeck(hand());setBusy(false);});
+ return()=>{s.disconnect()};
+ },[]);
+ const startBot=()=>{setDeck(hand());setSelected(null);setEnemy(null);setStat(null);setResult(null);setRound(1);setWins(0);setLosses(0);setScreen('battle')};
+ const pickBot=(c:Card)=>{if(selected)return;setSelected(c);setEnemy(shuffle(CARDS.filter(x=>x.id!==c.id))[0]);};
+ const resolveBot=(s:Stat)=>{if(!selected||!enemy||result)return;setStat(s);const won=selected[s]>enemy[s];const tie=selected[s]===enemy[s];if(won)setWins(x=>x+1);else if(!tie)setLosses(x=>x+1);setResult({you:selected,them:enemy,winner:won?'YOU WIN':tie?'DRAW':'CPU WINS',stat:s,yourValue:selected[s],theirValue:enemy[s]})};
+ const nextBot=()=>{setDeck(hand());setSelected(null);setEnemy(null);setStat(null);setResult(null);setRound(x=>x+1)};
+ const createRoom=()=>{if(!socket)return;setRoomResult(null);setPhase('waiting');setRoomOpponent('');setScreen('room');socket.emit('room:create',{name:playerName})};
+ const joinRoom=()=>{if(!socket||joinCode.trim().length!==5)return;setRoomResult(null);setPhase('waiting');setScreen('room');socket.emit('room:join',{code:joinCode.trim().toUpperCase(),name:playerName})};
+ const pickOnline=(c:Card)=>{if(!socket||phase!=='card'||turn!==socket.id||ownCardLocked||busy)return;setSelected(c);setOwnCardLocked(true);setBusy(true);socket.emit('battle:card',{code:roomCode,card:c});};
+ const chooseOnlineStat=(s:Stat)=>{if(!socket||phase!=='stat'||turn!==socket.id||busy)return;setStat(s);setBusy(true);socket.emit('battle:stat',{code:roomCode,stat:s});};
+ const nextOnline=()=>{socket?.emit('battle:next',{code:roomCode})};
+ const copyCode=async()=>{await navigator.clipboard?.writeText(roomCode);setCopied(true);setTimeout(()=>setCopied(false),1400)};
+ const onlineCards=roomResult&&socket?.id?{you:roomResult.cards[socket.id],them:Object.entries(roomResult.cards).find(([id])=>id!==socket.id)?.[1]}:null;
+ const collection=useMemo(()=>CARDS,[ ]);
+ return <div className="game">
+ <header className="nav"><button className="logo" onClick={()=>setScreen('home')}><span className="logo-icon">R<span>✦</span></span><span>RETRO CARD <b>ARENA</b><small>COLLECT · CHOOSE · CONQUER</small></span></button><div className="nav-right"><span className="connection"><i className={online?'on':''}/>{online?'ARENA ONLINE':'CONNECTING'}</span><span className="player-badge">P1</span></div></header>
+ <main>
+ {screen==='home'&&<section className="landing"><div className="landing-copy"><div className="kicker"><i/> THE ULTIMATE CARD SHOWDOWN</div><h1>CHOOSE YOUR<br/><em>CHAMPION.</em></h1><p>Pick a fighter. Lock your stats. Outsmart your rival. Every round is a new showdown in the arena.</p><div className="actions"><button className="btn primary" onClick={startBot}>⚔ QUICK BATTLE <span>→</span></button><button className="btn ghost" onClick={()=>setScreen('room')}>＋ PRIVATE MATCH</button></div><div className="quick-rules"><span><b>01</b> PICK A CARD</span><span><b>02</b> CHOOSE A STAT</span><span><b>03</b> REVEAL & WIN</span></div></div><div className="landing-art"><div className="arena-halo"/><div className="hero-stack"><CardView card={CARDS[0]}/><CardView card={CARDS[2]}/></div><div className="arena-label">THE CHAMPIONSHIP ARENA <b>ROUND 01</b></div><div className="float-chip chip-a">5 STATS <b>ONE WINNER</b></div><div className="float-chip chip-b">HIDDEN PICKS <b>FAIR PLAY</b></div></div><div className="feature-row"><div><b>01</b><span><strong>BUILD YOUR HAND</strong><small>Five fighters. Your strategy.</small></span></div><div><b>02</b><span><strong>TAKE YOUR TURN</strong><small>One player picks at a time.</small></span></div><div><b>03</b><span><strong>REVEAL THE RIVAL</strong><small>Cards stay hidden until stat lock.</small></span></div></div></section>}
+ {screen==='battle'&&<section className="play-screen"><div className="screen-heading"><div><div className="kicker">QUICK MATCH · CPU RIVAL</div><h2>THE <em>ARENA</em></h2></div><button className="back" onClick={()=>setScreen('home')}>← EXIT MATCH</button></div><div className="scorebar"><span>ROUND <b>{round.toString().padStart(2,'0')}</b></span><span>YOU <b>{wins}</b> — <b>{losses}</b> CPU</span></div><div className="duel"><div className="fighter"><label>YOUR FIGHTER</label>{result?<CardView card={result.you}/>:selected?<CardView card={selected}/>:<div className="empty-card"><b>?</b><span>YOUR CARD</span></div>}</div><div className="versus">VS<small>✦</small></div><div className="fighter"><label>CPU RIVAL</label>{result?<CardView card={result.them}/>:<CardBack/>}</div></div>
+ {!selected&&<div className="phase-note">STEP 1 · SELECT ONE CARD FROM YOUR HAND</div>}
+ {selected&&!result&&<div className="stat-stage"><div className="phase-note">STEP 2 · CHOOSE THE SECTION TO COMPARE</div><p>Your rival’s card is locked away. Pick the stat you want to challenge.</p><div className="stat-options">{STATS.map(s=><button key={s.key} onClick={()=>resolveBot(s.key)}><b>{s.icon}</b><span>{s.label}<small>{s.hint}</small></span><i>→</i></button>)}</div></div>}
+ {result&&<div className="result-panel"><div className="result-title">{result.winner==='YOU WIN'?'🏆 YOU WIN THE ROUND':result.winner==='DRAW'?'⚖ IT’S A DRAW':'RIVAL WINS THIS ROUND'}</div><div className="comparison"><div><small>YOUR {result.stat.toUpperCase()}</small><b>{result.yourValue}</b></div><span>VS</span><div><small>CPU {result.stat.toUpperCase()}</small><b>{result.theirValue}</b></div></div><button className="btn primary" onClick={nextBot}>NEXT ROUND →</button></div>}
+ {!selected&&<div className="hand-section"><div className="hand-heading">YOUR HAND <span>CHOOSE ONE FIGHTER</span></div><div className="hand">{deck.map(c=><CardView key={c.id} card={c} small onClick={()=>pickBot(c)}/>)}</div></div>}
+ </section>}
+ {screen==='room'&&<section className="play-screen"><div className="screen-heading"><div><div className="kicker">LIVE TWO-PLAYER MATCH</div><h2>PRIVATE <em>ARENA</em></h2></div><button className="back" onClick={()=>setScreen('home')}>← HOME</button></div>
+ {!roomCode||!roomOpponent?<div className="room-panel"><div className="room-emblem">⚔</div><h3>CHALLENGE A <em>FRIEND.</em></h3><p>Create a private arena and share its code, or join a friend’s room. Each player gets a hidden hand.</p><label>YOUR PLAYER NAME</label><input value={playerName} maxLength={16} onChange={e=>{setPlayerName(e.target.value.toUpperCase());localStorage.setItem('rca-name',e.target.value.toUpperCase())}}/><div className="room-actions"><button className="btn primary" onClick={createRoom}>CREATE ARENA →</button><div className="join"><input placeholder="5-LETTER CODE" value={joinCode} maxLength={5} onChange={e=>setJoinCode(e.target.value.toUpperCase())}/><button className="btn ghost" disabled={joinCode.length!==5} onClick={joinRoom}>JOIN</button></div></div>{roomCode&&<div className="share-code"><span>SHARE THIS CODE</span><b>{roomCode}</b><button onClick={copyCode}>{copied?'COPIED ✓':'COPY'}</button></div>}<div className="room-status"><i className={online?'on':''}/>{roomStatus}</div></div>:<div className="online-game">
+ <div className="online-top"><div><span>ROUND</span><b>{round.toString().padStart(2,'0')}</b></div><div><span>YOUR RIVAL</span><b>{roomOpponent}</b></div><div className="phase-pill">{phase==='card'?'CARD PICK':phase==='stat'?'STAT SELECT':phase==='result'?'REVEAL':'WAITING'}</div></div>
+ {phase!=='result'?<><div className="turn-banner">{turn===myId?<><b>YOUR TURN</b> {phase==='card'?'Choose a card from your hand.':'Choose the stat category to challenge.'}</>:<><b>OPPONENT’S TURN</b> Waiting for your rival to make their selection…</>}</div>
+ <div className="hidden-duel"><div><label>YOUR FIGHTER</label>{selected?<CardView card={selected}/>:<CardBack/>}</div><span>VS</span><div><label>OPPONENT</label><CardBack/></div></div>
+ {phase==='card'&&<div className="hand-section"><div className="hand-heading">YOUR HAND <span>{turn===myId?'PICK ONE CARD':'WAIT FOR YOUR TURN'}</span></div><div className="hand">{deck.map(c=><CardView key={c.id} card={c} small selected={selected?.id===c.id} onClick={()=>pickOnline(c)}/>)}</div></div>}
+ {phase==='stat'&&<div className="stat-stage"><div className="phase-note">{turn===myId?'BOTH CARDS ARE LOCKED · YOUR CHOICE':'STAT CATEGORY IS BEING SELECTED'}</div><p>{turn===myId?'Choose one section. The higher number wins the round.':'Your rival is choosing the stat. Both cards remain hidden until the choice is locked.'}</p>{turn===myId&&<div className="stat-options">{STATS.map(s=><button key={s.key} disabled={busy} onClick={()=>chooseOnlineStat(s.key)}><b>{s.icon}</b><span>{s.label}<small>{s.hint}</small></span><i>→</i></button>)}</div>}</div>}
+ </>:<div className="result-panel"><div className="result-title">{roomResult?.winner===myId?'🏆 YOU WIN THE ROUND':roomResult?.winner==='tie'?'⚖ IT’S A DRAW':'RIVAL WINS THIS ROUND'}</div><div className="revealed-cards">{onlineCards?.you&&<CardView card={onlineCards.you}/>}<b>VS</b>{onlineCards?.them&&<CardView card={onlineCards.them}/>}</div><div className="comparison"><div><small>YOUR {roomResult?.stat.toUpperCase()}</small><b>{onlineCards?.you?.[roomResult!.stat]}</b></div><span>VS</span><div><small>RIVAL {roomResult?.stat.toUpperCase()}</small><b>{onlineCards?.them?.[roomResult!.stat]}</b></div></div><p className="wait-next">Both players must agree to start the next round.</p><button className="btn primary" onClick={nextOnline}>READY · NEXT ROUND →</button></div>}
+ <div className="room-status"><i className={online?'on':''}/>{roomStatus}</div></div>}
+ </section>}
+ {screen==='collection'&&<section className="play-screen"><div className="screen-heading"><div><div className="kicker">YOUR ROSTER</div><h2>THE <em>COLLECTION</em></h2></div></div><div className="collection">{collection.map(c=><CardView key={c.id} card={c}/>)}</div></section>}
+ </main><footer><span>RETRO CARD ARENA © 2026</span><span>ORIGINAL CHAMPIONS · FAIR PLAY</span><button onClick={()=>setScreen('collection')}>CARD COLLECTION ↗</button></footer>
  </div>;
 }
