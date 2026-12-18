@@ -54,7 +54,7 @@ export default function App() {
   s.on('room:player-joined',(d:{opponent:string})=>{setRoomOpponent(d.opponent);setRoomStatus(`${d.opponent} joined the arena!`);});
   s.on('room:error',(d:{message:string})=>setRoomStatus(d.message));
   s.on('battle:played',(d:{round:number;playerName:string;card:Card})=>setRoomStatus(`${d.playerName} has locked in a card for round ${d.round}.`));
-  s.on('battle:result',(d:{round:number;stat:Stat;winner:string;cards:{[key:string]:Card};names:{[key:string]:string}})=>{const myCard=d.cards[s.id];const otherId=Object.keys(d.cards).find(k=>k!==s.id) || '';const rivalCard=d.cards[otherId];if(myCard&&rivalCard)setRoomRound({you:myCard,them:rivalCard,winner:d.winner});setRoomStatus(`Round ${d.round} complete · ${d.stat.toUpperCase()} comparison`);setBusy(false);});
+  s.on('battle:result',(d:{round:number;stat:Stat;winner:string;cards:{[key:string]:Card};names:{[key:string]:string}})=>{const playerId=s.id;const myCard=playerId?d.cards[playerId]:undefined;const rivalEntry=Object.entries(d.cards).find(([id])=>id!==playerId);const rivalCard=rivalEntry?.[1];if(myCard&&rivalCard)setRoomRound({you:myCard,them:rivalCard,winner:d.winner});setRoomStatus(`Round ${d.round} complete · ${d.stat.toUpperCase()} comparison`);setBusy(false);});
   s.on('room:next',(d:{round:number})=>{setRoomRound(null);setRoomStatus(`Round ${d.round} — choose your card.`);setBusy(false);});
   return()=>{s.disconnect();};},[]);
  const startBot=()=>{setMode('bot');setDeck(makeDeck());setSelected(null);setEnemy(null);setRound(1);setMessage('Pick a card. Your rival is waiting.');setScreen('battle');};
