@@ -1,14 +1,15 @@
 .launch-screen{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#050711;color:#fff;animation:launchFadeIn .45s ease-out both;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);}
-.launch-cover{position:absolute;inset:0;background-image:url('/loading-cover.webp');background-size:cover;background-position:center center;transform:scale(1.025);animation:launchDrift 9s ease-in-out infinite alternate;}
-.launch-vignette{position:absolute;inset:0;background:linear-gradient(180deg,#03061112 0%,#03061108 55%,#030611bd 100%);pointer-events:none;}
-.launch-loader{position:absolute;z-index:4;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,360px);padding:12px 15px 10px;border:1px solid #f5c45155;border-radius:10px;background:#080a12a8;backdrop-filter:blur(8px);box-shadow:0 8px 35px #0009;text-align:left;}
+.launch-cover{position:absolute;inset:-24px;background-image:url('/loading-cover.webp');background-size:cover;background-position:center center;filter:blur(22px) brightness(.48);transform:scale(1.08);}
+.launch-cover-image{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;animation:launchDrift 9s ease-in-out infinite alternate;}
+.launch-vignette{position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,#03061112 0%,#03061108 55%,#030611bd 100%);pointer-events:none;}
+.launch-loader{position:absolute;z-index:5;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(78vw,360px);padding:12px 15px 10px;border:1px solid #f5c45155;border-radius:10px;background:#080a12a8;backdrop-filter:blur(8px);box-shadow:0 8px 35px #0009;text-align:left;}
 .launch-loader-top,.launch-loader-bottom{display:flex;align-items:center;justify-content:space-between;font-size:8px;font-weight:900;letter-spacing:1.6px;color:#f5ead0;}
 .launch-loader-top b{color:#ffd36b;font-size:11px;font-variant-numeric:tabular-nums;}
 .launch-track{height:5px;margin:9px 0;background:#ffffff35;border:1px solid #ffffff24;border-radius:20px;overflow:hidden;}
 .launch-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#e7a92e,#fff0a8);box-shadow:0 0 14px #f5c451;transition:width .08s linear;}
 .launch-loader-bottom{font-size:7px;color:#d0c5a9;}.launch-loader-bottom span:last-child{color:#f5c451;font-size:12px;}
-.launch-footer{position:absolute;z-index:4;bottom:calc(17px + env(safe-area-inset-bottom));left:0;width:100%;font-size:7px;letter-spacing:2px;color:#f5dba6;text-align:center;text-shadow:0 2px 8px #000;}
-.launch-flying-cards{position:absolute;inset:0;z-index:2;pointer-events:none;perspective:900px;}
+.launch-footer{position:absolute;z-index:5;bottom:calc(17px + env(safe-area-inset-bottom));left:0;width:100%;font-size:7px;letter-spacing:2px;color:#f5dba6;text-align:center;text-shadow:0 2px 8px #000;}
+.launch-flying-cards{position:absolute;inset:0;z-index:3;pointer-events:none;perspective:900px;}
 .launch-card{position:absolute;display:grid;place-items:center;width:clamp(34px,5vw,58px);aspect-ratio:2/3;border:2px solid #ffd36b;border-radius:7px;background:linear-gradient(145deg,#311b20,#080b18 72%);color:#ffd36b;font:900 clamp(20px,3vw,32px) 'Barlow Condensed',sans-serif;box-shadow:0 0 12px #ffb52d99,inset 0 0 12px #ffb52d55;opacity:0;animation:cardThrow 3.8s ease-in-out infinite;}
 .launch-card:before{content:'';position:absolute;inset:4px;border:1px solid currentColor;border-radius:3px;opacity:.55;}
 .launch-card-one{left:18%;top:45%;--tx:55vw;--ty:-30vh;--rot:540deg;animation-delay:0s;}
@@ -17,7 +18,7 @@
 .launch-card-four{left:64%;top:72%;--tx:-40vw;--ty:-48vh;--rot:-540deg;animation-delay:2.55s;color:#d5a0ff;border-color:#d5a0ff;}
 @keyframes cardThrow{0%{opacity:0;transform:translate3d(0,30px,0) rotateY(0) rotateZ(0) scale(.55)}12%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate3d(var(--tx),var(--ty),0) rotateY(720deg) rotateZ(var(--rot)) scale(1.15)}}
 @keyframes launchFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes launchDrift{from{transform:scale(1.025) translateY(0)}to{transform:scale(1.075) translateY(-7px)}}
-@media(max-aspect-ratio:3/4){.launch-cover{background-position:center center;background-size:auto 100%;}.launch-loader{width:min(88vw,360px);bottom:calc(58px + env(safe-area-inset-bottom));}}
-@media(min-aspect-ratio:16/9){.launch-cover{background-size:cover;background-position:center 43%;}}
-@media(prefers-reduced-motion:reduce){.launch-cover,.launch-card{animation:none}.launch-card{display:none}.launch-screen{animation:none}}
+@keyframes launchDrift{from{transform:scale(1) translateY(0)}to{transform:scale(1.035) translateY(-5px)}}
+@media(max-aspect-ratio:3/4){.launch-cover-image{object-fit:cover;object-position:center center;}.launch-loader{width:min(88vw,360px);bottom:calc(58px + env(safe-area-inset-bottom));}}
+@media(min-aspect-ratio:16/9){.launch-cover-image{object-fit:contain;}}
+@media(prefers-reduced-motion:reduce){.launch-cover-image,.launch-card{animation:none}.launch-card{display:none}.launch-screen{animation:none}}
