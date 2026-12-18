@@ -17,6 +17,7 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
   const [open,setOpen]=useState(false);
   const [editing,setEditing]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [profileReady,setProfileReady]=useState(false);
   const [message,setMessage]=useState('');
   const nameCallback=useRef(onPlayerNameChange);
   useEffect(()=>{nameCallback.current=onPlayerNameChange},[onPlayerNameChange]);
@@ -26,18 +27,26 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
     const stopAuth=onAuthStateChanged(auth,current=>{
       stopProfile?.();
       setUser(current);
+      setProfileReady(false);
+      setMessage('');
       if(current){
         const ref=doc(db,'users',current.uid);
-        getDoc(ref).then(snap=>{
-          if(!snap.exists()) return setDoc(ref,{
-            displayName:current.displayName||'ARENA PLAYER',
-            photoURL:current.photoURL||'',
-            bio:'',
-            stats:emptyStats,
-            createdAt:serverTimestamp(),
-            updatedAt:serverTimestamp()
-          });
-        }).catch(error=>setMessage(error.message||'Could not create player profile.'));
+        getDoc(ref).then(async snap=>{
+          if(!snap.exists()) {
+            await setDoc(ref,{
+              displayName:current.displayName||'ARENA PLAYER',
+              photoURL:current.photoURL||'',
+              bio:'',
+              stats:emptyStats,
+              createdAt:serverTimestamp(),
+              updatedAt:serverTimestamp()
+            });
+          }
+          setProfileReady(true);
+        }).catch(error=>{
+          setProfileReady(false);
+          setMessage(error instanceof Error ? error.message : 'Could not create player profile. Check that Firestore is enabled and its rules are published.');
+        });
         stopProfile=onSnapshot(ref,snap=>{
           const data=snap.data();
           if(!data)return;
@@ -52,7 +61,7 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
           nameCallback.current(name.slice(0,16).toUpperCase());
         },error=>setMessage(error.message||'Could not load player profile.'));
       } else {
-        setStats(emptyStats);setProfile({displayName:'',bio:''});
+        setStats(emptyStats);setProfile({displayName:'',bio:''});setProfileReady(false);
         nameCallback.current('PLAYER ONE');
       }
       window.dispatchEvent(new Event('rca-auth-changed'));
@@ -69,15 +78,21 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
   };
   const save=async()=>{
     if(!user)return;
+    if(!profileReady){setMessage('Your player profile is still loading. Please wait a moment and try again.');return;}
     const displayName=profile.displayName.trim().slice(0,24);
     if(!displayName){setMessage('Enter a display name.');return;}
     setBusy(true);
     try{
-      await updateProfile(user,{displayName});
       await updateDoc(doc(db,'users',user.uid),{displayName,bio:profile.bio.trim().slice(0,120),updatedAt:serverTimestamp()});
+      await updateProfile(user,{displayName});
       nameCallback.current(displayName.slice(0,16).toUpperCase());
       setEditing(false);setMessage('Profile saved.');
-    }catch(e){setMessage(e instanceof Error?e.message:'Could not save profile.');}
+    }catch(e){
+      const code=(e as {code?:string})?.code;
+      if(code==='permission-denied') setMessage('Firestore blocked this save. In Firebase Console -> Firestore Database -> Rules, publish the current firestore.rules from GitHub.');
+      else if(code==='not-found') setMessage('Your player profile document is missing. Sign out and sign in again to recreate it.');
+      else setMessage(e instanceof Error?e.message:'Could not save profile.');
+    }
     finally{setBusy(false);}
   };
   return <div className="account-area">
@@ -88,7 +103,7 @@ export default function AuthPanel({onPlayerNameChange}:{onPlayerNameChange:(name
         <div className="account-level"><span>LEVEL {stats.level}</span><b>{stats.xp} XP</b></div>
         <div className="account-stats"><div><b>{stats.wins}</b><small>WINS</small></div><div><b>{stats.losses}</b><small>LOSSES</small></div><div><b>{stats.draws}</b><small>DRAWS</small></div><div><b>{stats.matches}</b><small>MATCHES</small></div></div>
         <div className="account-awards"><b>AWARDS</b>{stats.awards.length?stats.awards.map(a=><span key={a}>🏅 {awardNames[a]||a}</span>):<small>Play online matches to earn your first award.</small>}</div>
-        {editing?<div className="profile-edit"><label>DISPLAY NAME</label><input maxLength={24} value={profile.displayName} onChange={e=>setProfile(p=>({...p,displayName:e.target.value}))}/><label>BIO</label><textarea maxLength={120} value={profile.bio} onChange={e=>setProfile(p=>({...p,bio:e.target.value}))}/><button className="btn primary" disabled={busy} onClick={save}>SAVE PROFILE</button></div>:<button className="account-secondary" onClick={()=>setEditing(true)}>EDIT PROFILE</button>}
+        {editing?<div className="profile-edit"><label>DISPLAY NAME</label><input maxLength={24} value={profile.displayName} onChange={e=>setProfile(p=>({...p,displayName:e.target.value}))}/><label>BIO</label><textarea maxLength={120} value={profile.bio} onChange={e=>setProfile(p=>({...p,bio:e.target.value}))}/><button className="btn primary" disabled={busy||!profileReady} onClick={save}>{!profileReady?'LOADING PROFILE…':busy?'SAVING…':'SAVE PROFILE'}</button></div>:<button className="account-secondary" onClick={()=>setEditing(true)}>EDIT PROFILE</button>}
         <button className="account-secondary" onClick={()=>signOut(auth)}>SIGN OUT</button>
       </>}
       {message&&<small className="account-message">{message}</small>}
