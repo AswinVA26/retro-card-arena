@@ -44,3 +44,45 @@ The 100 fighter identities, names, stats and descriptions are original game cont
 - CC0 1.0 deed: https://creativecommons.org/publicdomain/zero/1.0/
 
 The current UI loads the card renders from Wikimedia Commons thumbnails rather than bundling the 3D model files. The card images are shared across the roster; they are not 100 individually unique 3D models. Keep this source and licence record with the project. CC0 covers copyright rights in the contributed artwork; it does not automatically clear unrelated trademarks, privacy, publicity or other third-party rights. Review those separately before commercial release.
+
+
+## Original 3D fighter artwork
+
+The 100 roster portraits are generated as individual low-poly 3D characters in `src/Fighter3D.tsx`. Each fighter gets a deterministic combination of body proportions, armor, headgear, accessories, weapon silhouette and material colors from its card identity. The geometry and rendering code is original project content and is dedicated to **CC0 1.0** in `ARTWORK-LICENSE.md`. No third-party character likenesses or logos are used. These are procedural 3D models rendered in the card UI, not 100 separately sculpted source meshes.
+
+## Android and iOS app
+
+The web game is wrapped with Capacitor so the same React app can run on Android, iOS and the web.
+
+### Local setup
+Requires Node.js 20+, Android Studio + Android SDK for Android, and macOS + Xcode for iOS.
+
+```bash
+npm install
+npm install @capacitor/core@^7.6.11 @capacitor/android@^7.6.11 @capacitor/ios@^7.6.11
+npm install -D @capacitor/cli@^7.6.11
+npx cap add android
+npx cap add ios
+npm run cap:sync
+npx cap open android
+# On macOS:
+npx cap open ios
+```
+
+The `.env.mobile` build mode points native apps at the deployed Socket.IO server. The native package contains the UI bundle; multiplayer still requires an internet connection.
+
+### Build Android APK
+```bash
+npm run cap:sync
+cd android
+./gradlew assembleDebug
+``
+The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions can also build a debug APK from the `main` branch using the **Android APK** workflow. A debug APK is for testing; a signed release build and Google Play developer account are needed for store publication.
+
+### iOS
+Run `npm run cap:sync` on macOS, then open the project in Xcode. A signed archive and Apple Developer account are required for App Store distribution. Windows can prepare the shared React/Capacitor code and Android app, but it cannot run Xcode locally.
+
+### Mobile backend
+The native app connects to `https://retro-card-arena.onrender.com` for online matches. Keep the backend URL configurable through `VITE_SOCKET_URL` when deploying a different server.
