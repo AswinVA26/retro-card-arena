@@ -9,3 +9,28 @@
 .card-art .art-fallback.visible{display:block}
 .card-art .spark{z-index:3;text-shadow:0 0 12px currentColor}
 @media(max-width:520px){.card-art-image{object-position:center 36%}}
+
+/* Native app safe areas and touch-first mobile controls */
+html{min-height:100%;background:#0b0c12;overscroll-behavior-y:contain;-webkit-text-size-adjust:100%}
+body{min-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+button{touch-action:manipulation}
+.card-art{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#f5c45124,transparent 68%),linear-gradient(145deg,#20212b,#0d0e15)}
+.fighter3d-wrap{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fighter3d-wrap canvas{display:block;width:100%;height:100%}
+.card-art .art-symbol{position:absolute;right:9px;bottom:5px;z-index:2;font:900 20px 'Barlow Condensed';color:#ffffffb8;text-shadow:0 2px 12px #000;opacity:.72}
+.card-art .spark{position:absolute;z-index:3;top:8px;right:10px;color:#f5c451;text-shadow:0 0 12px currentColor}
+@media(max-width:520px){
+ .game{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+ main{padding-left:13px;padding-right:13px}
+ .nav{padding-left:13px;padding-right:13px}
+ .btn,.stat-options button,.back,.room-actions button{min-height:44px}
+ .collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .collection .card{min-width:0}
+ .collection .card-art{height:135px}
+ .card-art .art-symbol{font-size:16px}
+ .hand{gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:5px 2px 14px;scroll-snap-type:x mandatory}
+ .hand .card{scroll-snap-align:center;flex:0 0 132px}
+ .play-screen{padding-bottom:22px}
+ footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(hover:none){.btn:hover,.card:hover{transform:none}}
