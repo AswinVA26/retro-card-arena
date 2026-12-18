@@ -11,7 +11,7 @@ const palettes: Record<string, [string, string]> = {
 
 export default function FighterAvatar({ id, color, rarity }: Props) {
   const [failed, setFailed] = useState(false);
-  const number = Math.max(1, Number(id.replace(/\\D/g, '')) || 1);
+  const number = Math.max(1, Number(id.replace(/\D/g, '')) || 1);
   // Ten distinct portraits are distributed consistently across the 100-card roster.
   const portrait = String(((number - 1) % 10) + 1).padStart(2, '0');
   const [background, accent] = palettes[color] || palettes.blue;
