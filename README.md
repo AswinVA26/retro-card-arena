@@ -34,9 +34,13 @@ All included characters and visual treatments are original fictional placeholder
 
 
 ## Card artwork and asset licensing
-The 100 fighter identities, names, stats and current card designs in this build are original game content. For future illustrated card art, these are candidate asset sources whose listed packs explicitly state CC0:
-- [Fantasy Card - Dark Cosmic (Cethiel)](https://getassetpack.com/asset/oga-fantasy-card-dark-cosmic) — CC0 card frames and backs.
-- [Day Cards (Martins)](https://getassetpack.com/asset/oga-day-cards) and [Night Cards (Martins)](https://getassetpack.com/asset/oga-night-cards) — CC0 SVG character/card artwork.
-- [3D Card Kit - Fantasy (Quaternius)](https://quaternius.itch.io/3d-card-kit-fantasy) — 30-card standard pack, CC0; downloadable 3D models.
 
-Only use the exact files covered by the stated licence. "Free download" alone does not grant reuse rights. Keep each asset's licence/creator record with the project, and review trademarks, likenesses and other third-party rights before commercial release. Existing external packs have not been copied into this repository in this update.
+The 100 fighter identities, names, stats and descriptions are original game content. Card illustrations now use rendered 3D fantasy card artwork from **Quaternius – 3D Card Kit: Fantasy**, sourced from Wikimedia Commons. The original pack's creator identifies it as **CC0 1.0** and explicitly permits personal, educational and commercial use. The free Standard pack contains 30 models; the card UI cycles those illustrations across the 100 original fighters.
+
+- Creator's pack and licence: https://quaternius.itch.io/3d-card-kit-fantasy
+- Official Quaternius pack page: https://quaternius.com/packs/3dcardkitfantasy.html
+- Creator's licence FAQ: https://quaternius.com/faq.html
+- Publicly hosted card renders: https://commons.wikimedia.org/wiki/Category:3D_cards_by_Quaternius
+- CC0 1.0 deed: https://creativecommons.org/publicdomain/zero/1.0/
+
+The current UI loads the card renders from Wikimedia Commons thumbnails rather than bundling the 3D model files. The card images are shared across the roster; they are not 100 individually unique 3D models. Keep this source and licence record with the project. CC0 covers copyright rights in the contributed artwork; it does not automatically clear unrelated trademarks, privacy, publicity or other third-party rights. Review those separately before commercial release.
