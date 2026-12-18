@@ -33,6 +33,11 @@ jobs:
         run: npm run build:mobile
       - name: Generate Android project
         run: npx cap add android
+      - name: Apply Retro Card Arena launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp public/android-launcher-icon.xml android/app/src/main/res/drawable/ic_launcher.xml
+          sed -i 's#android:icon="@mipmap/ic_launcher"#android:icon="@drawable/ic_launcher"#' android/app/src/main/AndroidManifest.xml
       - name: Sync native project
         run: npx cap sync android
       - name: Build debug APK
