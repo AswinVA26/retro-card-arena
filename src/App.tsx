@@ -11,7 +11,23 @@ const CARDS:Card[]=[
 {id:'c5',name:'FROST BITE',title:'Glacier Guardian',rarity:'RARE',power:82,speed:76,defence:94,skill:79,energy:85,symbol:'❄',color:'ice',quote:'Cold hands. Clear focus.'},
 {id:'c6',name:'WILD FANG',title:'Savage Instinct',rarity:'RARE',power:89,speed:93,defence:70,skill:77,energy:81,symbol:'牙',color:'green',quote:'Trust your instincts.'},
 {id:'c7',name:'SOLARIS',title:'Dawn Champion',rarity:'EPIC',power:86,speed:84,defence:86,skill:90,energy:98,symbol:'☼',color:'orange',quote:'The light always returns.'},
-{id:'c8',name:'ZERO GRAV',title:'Gravity Breaker',rarity:'RARE',power:84,speed:90,defence:80,skill:84,energy:89,symbol:'◎',color:'blue',quote:'Defy every limit.'}
+{id:'c8',name:'ZERO GRAV',title:'Gravity Breaker',rarity:'RARE',power:84,speed:90,defence:80,skill:84,energy:89,symbol:'◎',color:'blue',quote:'Defy every limit.'},
+{id:'c9',name:'RIFT COLOSSUS',title:'Breaker of Realms',rarity:'LEGEND',power:'99',speed:'61',defence:'96',skill:'83',energy:'91',symbol:'⟁',color:'red',quote:'Worlds bend. I do not.'},
+{id:'c10',name:'NEON VIXEN',title:'Cyber Arena Ace',rarity:'EPIC',power:'76',speed:'97',defence:'72',skill:'94',energy:'86',symbol:'⌁',color:'violet',quote:'Fast is a language.'},
+{id:'c11',name:'EMBER WYRM',title:'Ashen Sky Beast',rarity:'LEGEND',power:'96',speed:'79',defence:'88',skill:'85',energy:'97',symbol:'♨',color:'orange',quote:'From the last flame, I rise.'},
+{id:'c12',name:'MOSSBACK',title:'Ancient Grove Keeper',rarity:'RARE',power:'79',speed:'52',defence:'98',skill:'81',energy:'84',symbol:'❋',color:'green',quote:'Patience outlasts the storm.'},
+{id:'c13',name:'CRIMSON JACKAL',title:'Desert Duelist',rarity:'EPIC',power:'87',speed:'92',defence:'75',skill:'96',energy:'82',symbol:'◇',color:'orange',quote:'One move is all I need.'},
+{id:'c14',name:'DEEP CURRENT',title:'Abyssal Guardian',rarity:'RARE',power:'85',speed:'78',defence:'91',skill:'86',energy:'90',symbol:'≋',color:'blue',quote:'The deep keeps its secrets.'},
+{id:'c15',name:'CHROME WOLF',title:'Steelpack Alpha',rarity:'EPIC',power:'92',speed:'90',defence:'87',skill:'80',energy:'83',symbol:'⛭',color:'ice',quote:'Hunt as one. Strike as one.'},
+{id:'c16',name:'MINDSPARK',title:'Psionic Tactician',rarity:'LEGEND',power:'70',speed:'88',defence:'79',skill:'99',energy:'95',symbol:'✧',color:'violet',quote:'The battle begins in the mind.'},
+{id:'c17',name:'BOULDER KING',title:'Mountain Ring Champion',rarity:'RARE',power:'97',speed:'48',defence:'96',skill:'74',energy:'77',symbol:'◈',color:'gold',quote:'The ring is my mountain.'},
+{id:'c18',name:'SKY PIRATE',title:'Cloudline Raider',rarity:'RARE',power:'81',speed:'96',defence:'73',skill:'89',energy:'87',symbol:'⌑',color:'cyan',quote:'No sky is out of reach.'},
+{id:'c19',name:'VENOM ORACLE',title:'Toxic Seer',rarity:'EPIC',power:'83',speed:'85',defence:'80',skill:'93',energy:'94',symbol:'☠',color:'green',quote:'Every weakness has a name.'},
+{id:'c20',name:'LUNAR KNIGHT',title:'Sentinel of Night',rarity:'LEGEND',power:'90',speed:'86',defence:'93',skill:'92',energy:'89',symbol:'☾',color:'ice',quote:'I guard the quiet hours.'},
+{id:'c21',name:'BOLT BREAKER',title:'Arena Heavyweight',rarity:'EPIC',power:'95',speed:'75',defence:'90',skill:'82',energy:'85',symbol:'ϟ',color:'gold',quote:'Feel every thunderous step.'},
+{id:'c22',name:'PIXEL WRAITH',title:'Glitch Dimension Rogue',rarity:'RARE',power:'74',speed:'98',defence:'68',skill:'91',energy:'92',symbol:'▦',color:'blue',quote:'Reality has a few bugs.'},
+{id:'c23',name:'TIDAL EMPRESS',title:'Queen of the Blue Rift',rarity:'LEGEND',power:'88',speed:'87',defence:'90',skill:'94',energy:'99',symbol:'♜',color:'cyan',quote:'The tide answers to me.'},
+{id:'c24',name:'DREADNOUGHT 09',title:'Last City Mech',rarity:'EPIC',power:'99',speed:'58',defence:'97',skill:'78',energy:'88',symbol:'▣',color:'red',quote:'Protocol: never fall.'}
 ];
 const STATS:{key:Stat;label:string;icon:string;hint:string}[]=[
 {key:'power',label:'POWER',icon:'✹',hint:'Raw strength'},
@@ -106,7 +122,7 @@ export default function App(){
  </>:<div className="result-panel"><div className="result-title">{roomResult?.winner===myId?'🏆 YOU WIN THE ROUND':roomResult?.winner==='tie'?'⚖ IT’S A DRAW':'RIVAL WINS THIS ROUND'}</div><div className="revealed-cards">{onlineCards?.you&&<CardView card={onlineCards.you}/>}<b>VS</b>{onlineCards?.them&&<CardView card={onlineCards.them}/>}</div><div className="comparison"><div><small>YOUR {roomResult?.stat.toUpperCase()}</small><b>{onlineCards?.you?.[roomResult!.stat]}</b></div><span>VS</span><div><small>RIVAL {roomResult?.stat.toUpperCase()}</small><b>{onlineCards?.them?.[roomResult!.stat]}</b></div></div><p className="wait-next">Both players must agree to start the next round.</p><button className="btn primary" onClick={nextOnline}>READY · NEXT ROUND →</button></div>}
  <div className="room-status"><i className={online?'on':''}/>{roomStatus}</div></div>}
  </section>}
- {screen==='collection'&&<section className="play-screen"><div className="screen-heading"><div><div className="kicker">YOUR ROSTER</div><h2>THE <em>COLLECTION</em></h2></div></div><div className="collection">{collection.map(c=><CardView key={c.id} card={c}/>)}</div></section>}
+ {screen==='collection'&&<section className="play-screen"><div className="screen-heading"><div><div className="kicker">YOUR ROSTER</div><h2>THE <em>COLLECTION</em></h2><p className="collection-count">24 ORIGINAL FIGHTERS · 5 STATS EACH · 3 RARITY TIERS</p></div></div><div className="collection">{collection.map(c=><CardView key={c.id} card={c}/>)}</div></section>}
  </main><footer><span>RETRO CARD ARENA © 2026</span><span>ORIGINAL CHAMPIONS · FAIR PLAY</span><button onClick={()=>setScreen('collection')}>CARD COLLECTION ↗</button></footer>
  </div>;
 }
